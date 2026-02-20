@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Carrossel Filmes</title>
+
+<style>
+body {
+  margin:0;
+  background:#000;
+  font-family: Arial, sans-serif;
+}
+
+.carousel {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+}
+
+.carousel img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.info {
+  position: absolute;
+  bottom: 40px;
+  left: 40px;
+  color: white;
+  text-shadow: 2px 2px 10px black;
+}
+
+.titulo {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.data {
+  font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="carousel">
+  <img id="banner">
+  <div class="info">
+    <div class="titulo" id="titulo"></div>
+    <div class="data" id="data"></div>
+  </div>
+</div>
+
+<script>
+const apiKey = "41866beff220f16d3811c18b9ca1417a";
+
+const banner = document.getElementById("banner");
+const titulo = document.getElementById("titulo");
+const data = document.getElementById("data");
+
+let filmes = [];
+let index = 0;
+
+async function buscarFilmes() {
+
+  const populares = await fetch(`https://api.themoviedb.org/3/movie/popular?api_key=${apiKey}&language=pt-BR&page=1`);
+  const lancamentos = await fetch(`https://api.themoviedb.org/3/movie/now_playing?api_key=${apiKey}&language=pt-BR&page=1`);
+
+  const popData = await populares.json();
+  const lanData = await lancamentos.json();
+
+  filmes = [...popData.results, ...lanData.results]
+    .filter(f => f.backdrop_path);
+
+  mostrarBanner();
+}
+
+function mostrarBanner() {
+
+  if (filmes.length === 0) return;
+
+  banner.style.opacity = 0;
+
+  setTimeout(() => {
+
+    const filme = filmes[index];
+
+    banner.src = "https://image.tmdb.org/t/p/original" + filme.backdrop_path;
+    titulo.textContent = filme.title;
+    data.textContent = "Estreia: " + filme.release_date;
+
+    banner.style.opacity = 1;
+
+    index = (index + 1) % filmes.length;
+
+  }, 500);
+}
+
+setInterval(mostrarBanner, 3000);
+
+buscarFilmes();
+</script>
+
+</body>
+</html>
